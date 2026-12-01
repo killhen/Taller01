@@ -2,14 +2,14 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui">
 <h:head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<title>Facturación</title>
 </h:head>
-<body>
+<h:body>
 
 	<p:toolbar style="margin-bottom: 1em;">
 		<p:toolbarGroup align="left">
@@ -39,7 +39,8 @@
 						styleClass="p-button-outlined" update="form2 :form3"
 						style="margin-right: 4px;" />
 					<p:commandButton value="Guardar" icon="pi pi-save"
-						action="#{beanFactura.guardarFactura()}" update="@form"
+						action="#{beanFactura.guardarFactura()}" update="form2 :form3"
+						disabled="#{beanFactura.facturaCabTmpGuardada}"
 						styleClass="p-button p-button-success" style="margin-right: 4px;" />
 					<p:commandButton value="Imprimir" icon="pi pi-print" type="button"
 						styleClass="p-button-outlined"
@@ -62,6 +63,7 @@
 
 					<p:outputLabel value="Cliente" style="font-weight:600;" />
 					<p:selectOneMenu value="#{beanFactura.cedulaCliente}"
+						disabled="#{beanFactura.facturaCabTmpGuardada}"
 						style="width: 100%;">
 						<f:selectItem itemLabel="Seleccione un cliente..." itemValue=""
 							noSelectionOption="true" />
@@ -89,6 +91,7 @@
 						<p:outputLabel value="Producto:"
 							style="margin-right: 6px; font-weight: 600;" />
 						<p:selectOneMenu value="#{beanFactura.codigoProducto}"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
 							style="margin-right: 12px; min-width: 220px;">
 							<f:selectItem itemLabel="Seleccione un producto..."
 								itemValue="-1" />
@@ -100,10 +103,12 @@
 						<p:outputLabel value="Cantidad:"
 							style="margin-right: 6px; font-weight: 600;" />
 						<p:inputText value="#{beanFactura.cantidadProducto}"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
 							style="width: 70px; margin-right: 12px;" type="number" min="1" />
 
 						<p:commandButton value="Adicionar"
 							action="#{beanFactura.insertarDetalle}" update="form3"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
 							icon="pi pi-plus" styleClass="p-button-success" />
 					</p:toolbarGroup>
 				</p:toolbar>
@@ -136,8 +141,27 @@
 					</p:column>
 
 					<p:column headerText="Cant."
-						style="width: 70px; text-align: right;">
-						<h:outputText value="#{d.cantidad}" />
+						style="width: 150px; text-align: center;">
+						<h:panelGroup rendered="#{not beanFactura.facturaCabTmpGuardada}"
+							style="display: inline-flex; align-items: center; gap: 4px;">
+							<p:commandButton icon="pi pi-minus" title="Disminuir"
+								action="#{beanFactura.disminuirCantidad(d)}"
+								process="@this" update=":form3"
+								disabled="#{d.cantidad le 1}"
+								styleClass="p-button-outlined p-button-secondary p-button-sm" />
+							<p:inputText value="#{d.cantidad}" type="number" min="1"
+								style="width: 55px; text-align: center;">
+								<p:ajax event="change" process="@this"
+									listener="#{beanFactura.actualizarDetalle(d)}"
+									update=":form3" />
+							</p:inputText>
+							<p:commandButton icon="pi pi-plus" title="Aumentar"
+								action="#{beanFactura.aumentarCantidad(d)}"
+								process="@this" update=":form3"
+								styleClass="p-button-outlined p-button-secondary p-button-sm" />
+						</h:panelGroup>
+						<h:outputText value="#{d.cantidad}"
+							rendered="#{beanFactura.facturaCabTmpGuardada}" />
 						<f:facet name="footer">
 							<p:panelGrid columns="1">
 								<h:outputText value="Subtotal:" />
@@ -171,11 +195,20 @@
 						</f:facet>
 					</p:column>
 
+					<p:column headerText="Acciones"
+						style="width: 80px; text-align: center;"
+						rendered="#{not beanFactura.facturaCabTmpGuardada}">
+						<p:commandButton icon="pi pi-trash" title="Eliminar producto"
+							action="#{beanFactura.eliminarDetalle(d)}"
+							process="@this" update=":form3"
+							styleClass="p-button-danger p-button-outlined p-button-sm" />
+					</p:column>
+
 				</p:dataTable>
 			</p:panel>
 		</h:form>
 
 	</p:panel>
 
-</body>
+</h:body>
 </html>

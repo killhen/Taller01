@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Coordenadas del proyecto -->
+    <groupId>ec.edu.utn.dse</groupId>
+    <artifactId>facturacionjk</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>war</packaging>
+
+    <name>Sistema de facturación</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- Versiones centralizadas -->
+        <version.jakartaee>10.0.0</version.jakartaee>
+        <version.primefaces>15.0.17</version.primefaces>
+        <version.wildfly>42.0.0.Final</version.wildfly>
+        <version.wildfly.maven.plugin>5.1.5.Final</version.wildfly.maven.plugin>
+    </properties>
+
+    <dependencies>
+        <!-- APIs de Jakarta EE 10 Web Profile: Faces, CDI, JPA, EJB Lite, Bean Validation... -->
+        <dependency>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-web-api</artifactId>
+            <version>${version.jakartaee}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- PrimeFaces: variante para el espacio de nombres jakarta.* -->
+        <dependency>
+            <groupId>org.primefaces</groupId>
+            <artifactId>primefaces</artifactId>
+            <version>${version.primefaces}</version>
+            <classifier>jakarta</classifier>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- Nombre del WAR y, por lo tanto, ruta de la aplicación: /facturacionjk -->
+        <finalName>facturacionjk</finalName>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+
+            <!-- Aprovisionamiento del servidor WildFly -->
+            <plugin>
+                <groupId>org.wildfly.plugins</groupId>
+                <artifactId>wildfly-maven-plugin</artifactId>
+                <version>${version.wildfly.maven.plugin}</version>
+                <configuration>
+                    <discover-provisioning-info>
+                        <version>${version.wildfly}</version>
+                        <suggest>true</suggest>
+                        <addOns>
+                            <addOn>postgresql:default</addOn>
+                        </addOns>
+                    </discover-provisioning-info>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>package</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

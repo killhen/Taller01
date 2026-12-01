@@ -1,133 +1,214 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="jakarta.faces.html"
 	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui">
 <h:head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<title>Facturacion</title>
+	<title>Facturación</title>
 </h:head>
-<body style="font-size: 70%">
-	<h2>Facturacion</h2>
-	<h:form id="form1">
-		<p:commandButton value="Salir" action="#{beanLogin.salirSistema()}" icon="ui-icon-extlink"/>
-	</h:form>
+<h:body>
+
+	<p:toolbar style="margin-bottom: 1em;">
+		<p:toolbarGroup align="left">
+			<span style="font-size: 1.2em; font-weight: bold;"> <i
+				class="pi pi-file-invoice" style="margin-right: 6px;" />
+				Facturación
+			</span>
+		</p:toolbarGroup>
+		<p:toolbarGroup align="right">
+			<h:form id="form1">
+				<p:commandButton value="Salir" action="#{beanLogin.salirSistema()}"
+					icon="pi pi-sign-out"
+					styleClass="p-button-outlined p-button-secondary" />
+			</h:form>
+		</p:toolbarGroup>
+	</p:toolbar>
+
 	<p:panel id="panel1">
-	<h:form id="form2">
-		<p:panel header="Datos de la factura">
-			<p:commandButton action="#{beanFactura.crearNuevaFactura()}"
-				value="Crear nueva factura" update="form2 :form3" />
-			<p:panelGrid columns="2">
-				<h:outputText value="Nro. de factura:" style="font-weight: bold" />
-				<h:outputText value="#{beanFactura.facturaCabTmp.numeroFactura}" />
-				<h:outputText value="Fecha de la factura:" style="font-weight: bold" />
-				<h:outputText value="#{beanFactura.facturaCabTmp.fechaEmision}">
-					<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
-				</h:outputText>
-				<h:outputText value="Seleccione el cliente:"
-					style="font-weight: bold" />
-				<h:panelGroup>
-					<p:selectOneMenu value="#{beanFactura.cedulaCliente}">
-						<f:selectItem itemLabel="Seleccione..." itemValue="" noSelectionOption="true"/>
+
+		<!-- =================== DATOS DE LA FACTURA =================== -->
+		<h:form id="form2">
+			<p:panel header="Datos de la factura" toggleable="false"
+				style="margin-bottom: 1em;">
+				<f:facet name="actions">
+					<p:commandButton action="#{beanFactura.crearNuevaFactura()}"
+						icon="pi pi-file" value="Nueva factura"
+						styleClass="p-button-outlined" update="form2 :form3"
+						style="margin-right: 4px;" />
+					<p:commandButton value="Guardar" icon="pi pi-save"
+						action="#{beanFactura.guardarFactura()}" update="form2 :form3"
+						disabled="#{beanFactura.facturaCabTmpGuardada}"
+						styleClass="p-button p-button-success" style="margin-right: 4px;" />
+					<p:commandButton value="Imprimir" icon="pi pi-print" type="button"
+						styleClass="p-button-outlined"
+						rendered="#{beanFactura.facturaCabTmpGuardada}">
+						<p:printer target=":panel1" />
+					</p:commandButton>
+				</f:facet>
+
+				<p:panelGrid columns="4" styleClass="p-nogutter"
+					style="max-width: 500px;">
+
+					<p:outputLabel value="Nro. de factura" style="font-weight:600;" />
+					<p:badge value="#{beanFactura.facturaCabTmp.numeroFactura}"
+						severity="info" />
+
+					<p:outputLabel value="Fecha de emisión" style="font-weight:600;" />
+					<h:outputText value="#{beanFactura.facturaCabTmp.fechaEmision}">
+						<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+					</h:outputText>
+
+					<p:outputLabel value="Cliente" style="font-weight:600;" />
+					<p:selectOneMenu value="#{beanFactura.cedulaCliente}"
+						disabled="#{beanFactura.facturaCabTmpGuardada}"
+						style="width: 100%;">
+						<f:selectItem itemLabel="Seleccione un cliente..." itemValue=""
+							noSelectionOption="true" />
 						<f:selectItems value="#{beanFactura.listaClientesSI}" />
-						<p:ajax update="cedulaCliente,mensajes"
-							listener="#{beanFactura.asignarCliente()}"></p:ajax>
+						<p:ajax update="cedulaCliente mensajes"
+							listener="#{beanFactura.asignarCliente()}" />
 					</p:selectOneMenu>
-				</h:panelGroup>
-				<h:outputText value="Codigo del cliente:" style="font-weight: bold" />
-				<h:outputText id="cedulaCliente"
-					value="#{beanFactura.cedulaCliente}" />
-				<h:commandButton value="Guardar factura"
-					action="#{beanFactura.guardarFactura()}" />
-				<p:messages id="mensajes" />
-				<h:commandButton value="Imprimir" rendered="#{beanFactura.facturaCabTmpGuardada}" type="button" icon="ui-icon-print">
-					<p:printer target=":panel1" />
-				</h:commandButton>
-			</p:panelGrid>
-		</p:panel>
-	</h:form>
-	<h:form id="form3">
-		<p:panel header="Detalle de productos">
-			<p:panelGrid columns="5" border="1">
-				<h:outputText value="Producto:" />
-				<h:selectOneMenu value="#{beanFactura.codigoProducto}">
-					<f:selectItem itemLabel="Seleccione un producto..." itemValue="-1" />
-					<f:selectItems value="#{beanFactura.listaProductosSI}" />
-					<p:ajax update="mensajes2"
-							listener="#{beanFactura.verificarExistencia()}"></p:ajax>
-				</h:selectOneMenu>
-				<h:outputText value="Cantidad:" />
-				<h:inputText value="#{beanFactura.cantidadProducto}" />
-				<p:commandButton value="adicionar"
-					action="#{beanFactura.insertarDetalle}" update="form3"
-					icon="ui-icon-plusthick" />
-			</p:panelGrid>
-			<p:messages id="mensajes2"></p:messages>
-			<p:dataTable value="#{beanFactura.facturaCabTmp.facturaDets}"
-				var="d" id="tablaFacturaDets">
-				<f:facet name="header">
-					<h:outputText value="Detalle de productos:" />
-				</f:facet>
-				<p:column style="width:60px">
-					<f:facet name="header">
-					CODIGO
-				</f:facet>
-					<h:outputText value="#{d.producto.codigoProducto}" />
-				</p:column>
-				<p:column>
-					<f:facet name="header">
-					PRODUCTO
-				</f:facet>
-					<h:outputText value="#{d.producto.nombre}" />
-				</p:column>
-				<p:column>
-					<f:facet name="header">
-					DESCRIPCION
-				</f:facet>
-					<h:outputText value="#{d.producto.descripcion}" />
-				</p:column>
-				<p:column style="width:100px">
-					<f:facet name="header">
-					P/U
-				</f:facet>
-					<h:outputText value="#{d.precioUnitarioVenta}" />
-				</p:column>
-				<p:column style="width:40px">
-					<f:facet name="header">
-					CANT
-				</f:facet>
-					<h:outputText value="#{d.cantidad}" />
-				</p:column>
-				<p:column style="width:120px;text-align:right">
-					<f:facet name="header">
-					SUBTOTAL
-				</f:facet>
-					<h:outputText value="#{d.precioUnitarioVenta * d.cantidad}" style="text-align:right"/>
-					<f:facet name="footer">
-						<h:panelGrid columns="2"
-							style="font-weight: bold; text-align:right">
-							<h:outputText value="SUMA:" />
-							<h:outputText value="#{beanFactura.facturaCabTmp.subtotal}">
-								<f:convertNumber maxFractionDigits="2" minFractionDigits="2"
-									currencySymbol="$" />
-							</h:outputText>
-							<h:outputText value="IVA:" />
-							<h:outputText value="#{beanFactura.facturaCabTmp.valorIva}">
-								<f:convertNumber maxFractionDigits="2" minFractionDigits="2"
-									currencySymbol="$" />
-							</h:outputText>
-							<h:outputText value="TOTAL:" />
-							<h:outputText value="#{beanFactura.facturaCabTmp.total}">
-								<f:convertNumber maxFractionDigits="2" minFractionDigits="2"
-									currencySymbol="$" />
-							</h:outputText>
-						</h:panelGrid>
-					</f:facet>
-				</p:column>
-			</p:dataTable>
-		</p:panel>
-	</h:form>
+
+					<p:outputLabel value="Código del cliente" style="font-weight:600;" />
+					<h:outputText id="cedulaCliente"
+						value="#{beanFactura.cedulaCliente}" style="color: #666;" />
+
+				</p:panelGrid>
+
+				<p:messages id="mensajes" style="margin-top: 0.75em;" />
+			</p:panel>
+		</h:form>
+
+		<!-- =================== DETALLE DE PRODUCTOS =================== -->
+		<h:form id="form3">
+			<p:panel header="Detalle de productos">
+
+				<p:toolbar style="margin-bottom: 1em;">
+					<p:toolbarGroup>
+						<p:outputLabel value="Producto:"
+							style="margin-right: 6px; font-weight: 600;" />
+						<p:selectOneMenu value="#{beanFactura.codigoProducto}"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
+							style="margin-right: 12px; min-width: 220px;">
+							<f:selectItem itemLabel="Seleccione un producto..."
+								itemValue="-1" />
+							<f:selectItems value="#{beanFactura.listaProductosSI}" />
+							<p:ajax update="mensajes2"
+								listener="#{beanFactura.verificarExistencia()}" />
+						</p:selectOneMenu>
+
+						<p:outputLabel value="Cantidad:"
+							style="margin-right: 6px; font-weight: 600;" />
+						<p:inputText value="#{beanFactura.cantidadProducto}"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
+							style="width: 70px; margin-right: 12px;" type="number" min="1" />
+
+						<p:commandButton value="Adicionar"
+							action="#{beanFactura.insertarDetalle}" update="form3"
+							disabled="#{beanFactura.facturaCabTmpGuardada}"
+							icon="pi pi-plus" styleClass="p-button-success" />
+					</p:toolbarGroup>
+				</p:toolbar>
+
+				<p:messages id="mensajes2" style="margin-bottom: 0.75em;" />
+
+				<p:dataTable value="#{beanFactura.facturaCabTmp.facturaDets}"
+					var="d" id="tablaFacturaDets"
+					emptyMessage="No hay productos agregados." rowHover="true"
+					stripedRows="true">
+
+					<p:column headerText="Código" style="width: 80px;">
+						<h:outputText value="#{d.producto.codigoProducto}" />
+					</p:column>
+
+					<p:column headerText="Producto">
+						<h:outputText value="#{d.producto.nombre}"
+							style="font-weight: 600;" />
+					</p:column>
+
+					<p:column headerText="Descripción">
+						<h:outputText value="#{d.producto.descripcion}" />
+					</p:column>
+
+					<p:column headerText="P/U" style="width: 90px; text-align: right;">
+						<h:outputText value="#{d.precioUnitarioVenta}">
+							<f:convertNumber currencySymbol="$" maxFractionDigits="2"
+								minFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="Cant."
+						style="width: 150px; text-align: center;">
+						<h:panelGroup rendered="#{not beanFactura.facturaCabTmpGuardada}"
+							style="display: inline-flex; align-items: center; gap: 4px;">
+							<p:commandButton icon="pi pi-minus" title="Disminuir"
+								action="#{beanFactura.disminuirCantidad(d)}"
+								process="@this" update=":form3"
+								disabled="#{d.cantidad le 1}"
+								styleClass="p-button-outlined p-button-secondary p-button-sm" />
+							<p:inputText value="#{d.cantidad}" type="number" min="1"
+								style="width: 55px; text-align: center;">
+								<p:ajax event="change" process="@this"
+									listener="#{beanFactura.actualizarDetalle(d)}"
+									update=":form3" />
+							</p:inputText>
+							<p:commandButton icon="pi pi-plus" title="Aumentar"
+								action="#{beanFactura.aumentarCantidad(d)}"
+								process="@this" update=":form3"
+								styleClass="p-button-outlined p-button-secondary p-button-sm" />
+						</h:panelGroup>
+						<h:outputText value="#{d.cantidad}"
+							rendered="#{beanFactura.facturaCabTmpGuardada}" />
+						<f:facet name="footer">
+							<p:panelGrid columns="1">
+								<h:outputText value="Subtotal:" />
+								<h:outputText value="IVA:" />
+								<h:outputText value="TOTAL:" style="font-size: 1.1em;" />
+							</p:panelGrid>
+						</f:facet>
+					</p:column>
+
+					<p:column headerText="Subtotal"
+						style="width: 110px; text-align: right;">
+						<h:outputText value="#{d.precioUnitarioVenta * d.cantidad}">
+							<f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+						</h:outputText>
+
+						<f:facet name="footer">
+							<p:panelGrid columns="1" style="text-align: right">
+								<h:outputText value="#{beanFactura.facturaCabTmp.subtotal}">
+									<f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+								</h:outputText>
+								<h:outputText value="#{beanFactura.facturaCabTmp.valorIva}">
+									<f:convertNumber currencySymbol="$" maxFractionDigits="2"
+										minFractionDigits="2" />
+								</h:outputText>
+								<h:outputText value="#{beanFactura.facturaCabTmp.total}"
+									style="font-size: 1.1em;">
+									<f:convertNumber currencySymbol="$" maxFractionDigits="2"
+										minFractionDigits="2" />
+								</h:outputText>
+							</p:panelGrid>
+						</f:facet>
+					</p:column>
+
+					<p:column headerText="Acciones"
+						style="width: 80px; text-align: center;"
+						rendered="#{not beanFactura.facturaCabTmpGuardada}">
+						<p:commandButton icon="pi pi-trash" title="Eliminar producto"
+							action="#{beanFactura.eliminarDetalle(d)}"
+							process="@this" update=":form3"
+							styleClass="p-button-danger p-button-outlined p-button-sm" />
+					</p:column>
+
+				</p:dataTable>
+			</p:panel>
+		</h:form>
+
 	</p:panel>
-</body>
+
+</h:body>
 </html>
